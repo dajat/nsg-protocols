@@ -1,141 +1,143 @@
-<p align="center">
-<img src="https://i.imgur.com/Ua7udoS.png" alt="Traffic Examination"/>
-</p>
+# Azure Network Security Groups and Traffic Analysis with Wireshark
 
-<h1>Network Security Groups (NSGs) and Inspecting Traffic Between Azure Virtual Machines</h1>
-In this tutorial, we observe various network traffic to and from Azure Virtual Machines with Wireshark as well as experiment with Network Security Groups. <br />
+![Network traffic analysis lab](https://i.imgur.com/Ua7udoS.png)
 
-<h2>Environments and Technologies Used</h2>
+## Project overview
 
-- Microsoft Azure (Virtual Machines/Compute)
-- Remote Desktop
-- Various Command-Line Tools
-- Various Network Protocols (SSH, RDP, DNS, DHCP, ICMP)
-- Wireshark (Protocol Analyzer)
+This lab examines traffic between **Windows 10** and **Ubuntu** virtual machines in Azure. It combines packet inspection in Wireshark with an Azure Network Security Group (NSG) rule change to observe how allowed and blocked traffic appears from the client.
 
-<h2>Operating Systems Used </h2>
+**Skills demonstrated:** Azure VM deployment, virtual network topology, NSG access control, protocol analysis, and network troubleshooting.
 
-- Windows 10 (21H2)
-- Ubuntu Server 20.04
+## Lab environment
 
-<h2>High-Level Steps</h2>
+| Component | Documented technology |
+| --- | --- |
+| Cloud platform | Microsoft Azure Virtual Machines |
+| Windows client | Windows 10 (21H2) |
+| Linux VM | Ubuntu Server 20.04 |
+| Network inspection | Wireshark |
+| Remote administration | Remote Desktop and SSH |
+| Protocols examined | ICMP, SSH, DHCP, DNS, and RDP |
 
-- Create Windows 10 and Ubuntu (Linux) Virtual Machines
-- Remotely Login to Windows 10 Virtual Machine
-- Download and Install Wireshark and Open Command Prompt
-- Observe traffic on ICMP, SSH, DHCP, DNS, RDP
+> **Historical lab:** The screenshots and steps capture the original test environment, not a current Azure security baseline. Use an authorized isolated lab and minimize public network exposure.
 
-<h2>Actions and Observations</h2>
+## Environment setup
 
-<h2>Create Windows 10 and Ubuntu Virtual Machines in Microsoft Azure</h2>
-<p>
-<img src="https://imgur.com/pxrfAke.png" height="80%" width="80%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Inside of Microsoft Azure, create a Windows 10 and Ubuntu virtual machine. Sign in to Microsoft Azure and type in the search box: "Virtual Machine". Click on "Create" and "Azure Virtual Machine"
-</p>
-<br />
-<h2>Creating the Ubuntu Virtual Machine</h2>
-<p>
-<img src="https://imgur.com/OBIydcc.png" height="80%" width="80%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Inside of Microsoft Azure, ensure that the Ubuntu virtual machine has the same size, region, and virtual network as the Windows 10 machine. Also, make sure that the "Administrator Account" is selected for "Password", not "SSH Public Key"
-</p>
-<br />
-<h2>Review Topology in Network Watcher</h2>
-<p>
-<img src="https://imgur.com/AHG98ZO.png" height="80%" width="80%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Once each virtual machine is created, you can review Network Watcher to verify that both machines are under the same virtual network.
-</p>
-<br />
-<h2>Login to Windows 10 on Remote Desktop</h2>
-<p>
-<img src="https://imgur.com/ZKVMzhZ.png" height="80%" width="80%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Next, you can virtually log in to the Windows 10 machine by selecting the public IP address and signing into Remote Desktop Connection. To find a remote desktop, click on the start window and type in remote desktop. Go to Microsoft Azure --> Click on Virtual Machine --> Click on VM with Windows 10 --> Copy the Public IP address under the Overview tab.
-</p>
-<br />
-<h2>Download and Install Wireshark and Open Command Prompt</h2>
-<p>
-<img src="https://imgur.com/1bzjijP.png" height="80%" width="80%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-After logging in remotely, search for "WireShark" in a web browser and select Windows Installer 64-bit to download. Next, open the file and continue the steps for installation. To open Command Line, click on the Start Window button and type in the search bar "Command Prompt".
-</p>
-<br />
-<h2>Observe ICMP Traffic</h2>
-<p>
-<img src="https://imgur.com/wU4rB7V.png" height="90%" width="90%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-After downloading and installing Wireshark, open it and click on "Ethernet". Next, filter "ICMP" in Wireshark and initiate a perpetual ping (ping -t) to the Ubuntu server by using its private IP address. Toggle back to Microsoft Azure, select the virtual machine with Ubuntu, and paste the private IP address in the command prompt. Next, observe the changes in Wireshark and you will see that the ping was successful.
-</p>
-<br />
-<h2>Blocking ICMP Traffic in Microsoft Azure</h2>
-<p>
-<img src="https://imgur.com/76V2Ota.png" height="90%" width="90%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Inside of Microsoft Azure, you can allow or deny incoming traffic to protocols. Next, go to the Ubuntu virtual machine --> select Networking --> Click on Add Inbound port --> Select the "ICMP" protocol --> select "Deny" --> click "Save"
-</p>
-<br />
-<h2>Observing Blocked ICMP Traffic</h2>
-<p>
-<img src="https://imgur.com/2jU73tp.png" height="90%" width="90%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Next, observe the changes in Wireshark and Command Prompt and you can see that the request timed out due to blocking the ICMP traffic to the Ubuntu server.
-</p>
-<br />
-<h2>Re-Enable ICMP Traffic</h2>
-<p>
-<img src="https://imgur.com/ZKrvav7.png" height="90%" width="90%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-You can go back to Microsoft Azure and re-enable ICMP traffic. Go to the Ubuntu virtual machine --> select Networking --> Click on ICMP under Networking --> Select the "ICMP" protocol --> select "Allow" --> click "Save". Go back to Wireshark and observe that the incoming traffic pinged successfully.
-</p>
-<br />
-<h2>Observe SSH Traffic</h2>
-<p>
-<img src="https://imgur.com/A7TEPKV.png" height="90%" width="90%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Filter traffic in Wireshark to SSH only and ping in Command Prompt by using "SSH" and using the private IP address for the Ubuntu server. Type in the password created when initially setting up the Ubuntu account, type "yes", and observe the changes in Wireshark. We can see that both virtual machines are pinging back and forth by looking at the source and destination tabs listing the private IP addresses of both virtual machines. Exit the SSH connection by typing "Exit" in the command prompt and pressing "Enter"
-</p>
-<br />
-<h2>Observe DHCP Traffic</h2>
-<p>
-<img src="https://imgur.com/l4yibXJ.png" height="90%" width="90%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Filter in Wireshark for DHCP traffic only. Inside of command prompt try to issue a new IP address by entering "ipconfig /renew". In Wireshark, we can see that the IP address still links to the Windows 10 original private IP address.
-</p>
-<br />
-<h2>Observe DNS Traffic</h2>
-<p>
-<img src="https://imgur.com/oAkJxh4.png" height="90%" width="90%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Filter in Wireshark for DNS traffic only. In the command prompt, use "nslookup" to review the IP address of disney.com. In Wireshark, we can review what the IP address is for Disney.com and see that the source is pinged from the private IP address of the Windows 10 Virtual Machine.
-</p>
-<br />
-<h2>Observe DNS Traffic Continued</h2>
-<p>
-<img src="https://imgur.com/NGDZ6K5.png" height="90%" width="90%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Filter in Wireshark for DNS traffic only. In the command prompt, use "nslookup" to review the IP address of google.com. In Wireshark, we can review what the IP address is for google.com and see the source is pinged from the private IP address of the Windows 10 Virtual Machine.
-</p>
-<br />
-<h2>Observe RDP Traffic</h2>
-<p>
-<img src="https://imgur.com/SINJZGy.png" height="90%" width="90%" alt="Disk Sanitization Steps"/>
-</p>
-<p>
-Filter in Wireshark for RDP traffic only by using "tcp.port == 3389". Inside Wireshark, we can see that the traffic is continuously spamming due to the RDP protocol showing live data from one computer to another. RDP traffic is always transmitted.
-</p>
-<br />
+### 1. Create the Windows virtual machine
+
+![Windows VM creation in Azure](https://imgur.com/pxrfAke.png)
+
+Create the Windows 10 VM in the Azure portal. Record its network and IP configuration for later traffic inspection.
+
+### 2. Create the Ubuntu virtual machine
+
+![Ubuntu VM creation in Azure](https://imgur.com/OBIydcc.png)
+
+Place the Ubuntu VM on the **same virtual network** as the Windows VM. The original lab used password authentication for the Linux administrator account; SSH keys are preferable for new deployments.
+
+### 3. Review Azure network topology
+
+![Azure Network Watcher topology](https://imgur.com/AHG98ZO.png)
+
+Use Azure Network Watcher to inspect how the virtual machines connect through the VNet and confirm that the lab resources share the intended network.
+
+### 4. Connect to Windows using Remote Desktop
+
+![Windows Remote Desktop connection](https://imgur.com/ZKVMzhZ.png)
+
+The original walkthrough accessed the Windows VM through its Azure-assigned public IP. Limit RDP access to approved source addresses when recreating a lab; do not broadly expose port 3389.
+
+### 5. Install Wireshark and prepare the command prompt
+
+![Wireshark installation and Command Prompt](https://imgur.com/1bzjijP.png)
+
+Install Wireshark on the Windows VM, select the appropriate network interface (Ethernet in the original lab), and open Command Prompt for connectivity tests.
+
+## Protocol tests and recorded observations
+
+### 6. Observe ICMP echo traffic
+
+![ICMP traffic in Wireshark](https://imgur.com/wU4rB7V.png)
+
+- Filter Wireshark for ICMP traffic.
+- From Windows, start a continuous ping to the Ubuntu VM's **private IP address** (the original lab used `ping -t`).
+- Observe the echo-request and echo-reply activity.
+
+**Recorded observation:** Ping responses were received before the NSG change.
+
+### 7. Block inbound ICMP in the Ubuntu NSG
+
+![Deny ICMP in an Azure NSG rule](https://imgur.com/76V2Ota.png)
+
+The lab changed an inbound NSG rule for the Ubuntu VM to **Deny** ICMP traffic.
+
+### 8. Confirm the blocked ICMP behavior
+
+![Timed-out ping after NSG rule change](https://imgur.com/2jU73tp.png)
+
+Inspect the continuing ping output alongside the packet capture.
+
+**Recorded observation:** Echo requests timed out after the deny rule was applied. This demonstrates the effect of the network access policy from the client's perspective.
+
+### 9. Re-enable ICMP in the lab
+
+![Allow ICMP in Azure NSG](https://imgur.com/ZKrvav7.png)
+
+The original lab changed the ICMP rule back to **Allow** and observed successful ping responses again. In a new environment, restore the intended least-privilege network policy after testing.
+
+### 10. Observe SSH traffic
+
+![SSH connection traffic in Wireshark](https://imgur.com/A7TEPKV.png)
+
+Initiate an SSH connection from Windows to the Ubuntu VM's private address and inspect the captured packets. The original notes describe signing in with the Linux test account and then exiting the connection.
+
+**Important distinction:** SSH establishes a remote shell over TCP; it is not an ICMP ping test.
+
+### 11. Observe DHCP-related activity
+
+![DHCP analysis in Wireshark](https://imgur.com/l4yibXJ.png)
+
+The original Windows command was `ipconfig /renew`. The notes indicate that the private IP appeared unchanged afterward.
+
+**Interpretation:** Retaining an IP after renewal is possible; this observation alone does not confirm that DHCP was inactive.
+
+### 12. Observe DNS lookups
+
+![DNS lookup capture for disney.com](https://imgur.com/oAkJxh4.png)
+
+![DNS lookup capture for google.com](https://imgur.com/NGDZ6K5.png)
+
+The lab ran `nslookup` for **disney.com** and **google.com** and inspected DNS traffic in Wireshark. The capture demonstrates name-resolution requests and responses; DNS queries are distinct from ICMP echo traffic.
+
+### 13. Observe RDP session traffic
+
+![RDP TCP traffic in Wireshark](https://imgur.com/SINJZGy.png)
+
+The documented Wireshark display filter was:
+
+```text
+tcp.port == 3389
+```
+
+While the Remote Desktop session was active, packets associated with RDP were visible. This reflects activity in the test session; it does not imply that RDP traffic is always present on every network.
+
+## Results summary
+
+| Test | Action | Observation described in the original lab |
+| --- | --- | --- |
+| ICMP allowed | Ping Ubuntu private IP | Replies received |
+| ICMP denied | Change inbound Ubuntu NSG rule | Ping requests timed out |
+| ICMP restored | Re-enable ICMP | Replies resumed |
+| SSH | Connect to Ubuntu | SSH-related packets observed |
+| DHCP | Renew Windows IP | Same private IP reported |
+| DNS | Query two public domains | DNS resolution traffic observed |
+| RDP | Inspect port 3389 during a session | Ongoing RDP packets observed |
+
+## Troubleshooting and lessons
+
+- Confirm VMs share the expected virtual network before investigating connectivity failures.
+- Test the **same client and destination** before and after an NSG change to understand policy effects.
+- Pair command-line results with packet capture rather than relying on a single indicator.
+- Keep NSG and remote-management rules narrowly scoped.
+
+**Documentation limitations:** This repository contains screenshots and observations, but not packet capture (`.pcap`) exports, ARM/Bicep/Terraform configuration, or exact original NSG rule definitions. Do not interpret the README as proof of tests beyond those described.

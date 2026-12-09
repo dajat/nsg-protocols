@@ -8,6 +8,30 @@ This lab examines traffic between **Windows 10** and **Ubuntu** virtual machines
 
 **Skills demonstrated:** Azure VM deployment, virtual network topology, NSG access control, protocol analysis, and network troubleshooting.
 
+## Business problem
+
+Organizations rely on communication between applications, servers, and services. A network security rule that blocks required traffic can interrupt a workflow even when the systems themselves are functioning.
+
+**Business scenario (simulated):** A Windows system cannot reach a Linux server because its network traffic is restricted. In an operational setting, a similar issue could affect service availability or delay troubleshooting.
+
+**Objective:** Determine how an Azure Network Security Group (NSG) rule affects connectivity between two VMs, identify the change responsible for the observed behavior, and verify that communication is restored.
+
+## Why I chose this approach
+
+My QA experience has taught me to establish expected behavior and collect evidence before deciding why something failed. I applied that same method to a cloud networking exercise rather than assuming the VM or application was at fault.
+
+I first confirmed successful ICMP communication, introduced a deliberate NSG restriction, observed the resulting behavior through `ping` and Wireshark, and then reversed the restriction and checked the outcome. Testing **before, during, and after** the change helped me isolate the effect of the network rule.
+
+## Technical solution
+
+I used Windows and Ubuntu virtual machines in the same Azure virtual network, with an NSG controlling inbound traffic to the Ubuntu VM. Wireshark provided packet-level visibility and the Windows command line provided an observable connectivity test.
+
+1. **Establish a baseline:** Confirm that ICMP echo requests to the Ubuntu VM's private IP address receive replies.
+2. **Introduce a controlled restriction:** Deny inbound ICMP in the Ubuntu VM's NSG and observe the ping timeouts.
+3. **Restore and validate:** Allow ICMP again and verify that replies resume.
+
+The existing screenshots and step-by-step walkthrough below document the environment, the NSG changes, and the observed results.
+
 ## Lab environment
 
 | Component | Documented technology |
@@ -133,6 +157,27 @@ While the Remote Desktop session was active, packets associated with RDP were vi
 | DNS | Query two public domains | DNS resolution traffic observed |
 | RDP | Inspect port 3389 during a session | Ongoing RDP packets observed |
 
+## Results interpretation and business value
+
+### What the test demonstrated
+
+The observed ICMP behavior changed with the NSG rule:
+
+- **Before the restriction:** Ping replies were received.
+- **While ICMP was denied:** Ping requests timed out.
+- **After ICMP was allowed again:** Ping replies resumed.
+
+**Technical outcome:** The before-and-after checks support the conclusion that the deliberate NSG rule change caused the observed ICMP connectivity failure in this lab. The results do not establish how other applications or protocols would behave under every network policy.
+
+### Why this matters to a business
+
+- **Fault isolation:** Test whether network access rules, rather than server or application health, explain a connectivity symptom.
+- **Change validation:** Compare expected and observed behavior before and after an infrastructure change.
+- **Security awareness:** Understand the availability consequences of permitting or denying network traffic.
+- **Operational troubleshooting:** Use connectivity tests and packet inspection to support an evidence-based diagnosis.
+
+These are **potential operational benefits** demonstrated by a controlled lab method, not measured production improvements. This project did not measure organizational downtime, cost savings, or incident response time.
+
 ## Troubleshooting and lessons
 
 - Confirm VMs share the expected virtual network before investigating connectivity failures.
@@ -141,3 +186,17 @@ While the Remote Desktop session was active, packets associated with RDP were vi
 - Keep NSG and remote-management rules narrowly scoped.
 
 **Documentation limitations:** This repository contains screenshots and observations, but not packet capture (`.pcap`) exports, ARM/Bicep/Terraform configuration, or exact original NSG rule definitions. Do not interpret the README as proof of tests beyond those described.
+## How I would improve this project today
+
+As I continue developing Cloud and DevOps engineering skills, I would extend this manual lab with:
+
+1. **Infrastructure as Code:** Define the VMs, networking, and NSG rules in Terraform so that configurations can be reviewed and reproduced.
+2. **Automated validation:** Use Bash or PowerShell checks to test expected connectivity and report failures.
+3. **CI/CD checks:** Add GitHub Actions validation for proposed infrastructure changes before deployment.
+4. **Monitoring:** Explore Azure Monitor alerts and diagnostics for relevant infrastructure and network conditions.
+5. **Rollback:** Document and test a procedure to restore the last known working network rule configuration.
+
+**Next engineering goal:** Apply the same baseline → change → validation method to an AWS infrastructure project using Terraform and automated checks.
+
+*These are planned enhancements and have not been implemented in this repository.*
+

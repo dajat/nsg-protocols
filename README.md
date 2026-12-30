@@ -44,7 +44,7 @@ The Terraform configuration creates network resources only. It does not create W
 
 ### Validate and deploy
 
-Set your Azure subscription context and copy the example variables:
+Use Terraform 1.9 or later and set your Azure subscription context before initializing:
 
 ~~~bash
 az login

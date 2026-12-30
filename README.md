@@ -49,6 +49,7 @@ Set your Azure subscription context and copy the example variables:
 ~~~bash
 az login
 az account set --subscription YOUR_SUBSCRIPTION_ID
+export ARM_SUBSCRIPTION_ID="$(az account show --query id -o tsv)"
 cp terraform/terraform.tfvars.example terraform/terraform.tfvars
 
 cd terraform
@@ -68,16 +69,16 @@ To reproduce the ICMP deny test, set deny_icmp_for_lab = true in terraform.tfvar
 From an authorized Windows client that can reach the test subnet, run:
 
 ~~~powershell
-.scriptsTest-NsgConnectivity.ps1 -LinuxPrivateIp 10.20.1.10 -ExpectedIcmp Allow
+./scripts/Test-NsgConnectivity.ps1 -LinuxPrivateIp 10.20.1.10 -ExpectedIcmp Allow -DnsName example.com
 ~~~
 
 After applying the temporary deny rule:
 
 ~~~powershell
-.scriptsTest-NsgConnectivity.ps1 -LinuxPrivateIp 10.20.1.10 -ExpectedIcmp Deny
+./scripts/Test-NsgConnectivity.ps1 -LinuxPrivateIp 10.20.1.10 -ExpectedIcmp Deny
 ~~~
 
-The script checks ICMP, SSH TCP connectivity, and DNS resolution. It can also check RDP when a Windows VM address is provided. These checks must be run from the correct network location; a failed ping alone does not prove that an NSG is responsible.
+The script checks ICMP, SSH TCP connectivity, and optional DNS resolution. It can also check RDP when a Windows VM address is provided. These checks must be run from the correct network location; a failed ping alone does not prove that an NSG is responsible.
 
 A GitHub Actions workflow validates Terraform formatting and configuration without deploying Azure resources.
 

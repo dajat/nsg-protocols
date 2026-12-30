@@ -28,30 +28,33 @@ $results += [PSCustomObject]@{
 }
 
 $sshReachable = Test-NetConnection -ComputerName $LinuxPrivateIp -Port $SshPort -InformationLevel Quiet -WarningAction SilentlyContinue
+$sshResult = if ($sshReachable) { "Reachable" } else { "Not reachable" }
 $results += [PSCustomObject]@{
     Test     = "SSH TCP $SshPort"
     Expected = "Reachable"
-    Result   = if ($sshReachable) { "Reachable" } else { "Not reachable" }
+    Result   = $sshResult
     Passed   = [bool]$sshReachable
 }
 
 if ($DnsName) {
     $dnsRecords = Resolve-DnsName -Name $DnsName -ErrorAction SilentlyContinue
     $dnsPassed = $null -ne $dnsRecords
+    $dnsResult = if ($dnsPassed) { "Resolved" } else { "Not resolved" }
     $results += [PSCustomObject]@{
         Test     = "DNS lookup"
         Expected = "Resolved"
-        Result   = if ($dnsPassed) { "Resolved" } else { "Not resolved" }
+        Result   = $dnsResult
         Passed   = [bool]$dnsPassed
     }
 }
 
 if ($WindowsPrivateIp) {
     $rdpReachable = Test-NetConnection -ComputerName $WindowsPrivateIp -Port 3389 -InformationLevel Quiet -WarningAction SilentlyContinue
+    $rdpResult = if ($rdpReachable) { "Reachable" } else { "Not reachable" }
     $results += [PSCustomObject]@{
         Test     = "RDP TCP 3389"
         Expected = "Reachable"
-        Result   = if ($rdpReachable) { "Reachable" } else { "Not reachable" }
+        Result   = $rdpResult
         Passed   = [bool]$rdpReachable
     }
 }
